@@ -21,6 +21,11 @@ namespace Azure.DataApiBuilder.Service.GraphQLBuilder.GraphQLTypes
         public const string SHORT_TYPE = "Short";
         public const string INT_TYPE = "Int";
         public const string LONG_TYPE = "Long";
+        // Unsigned integer scalars (HC v16) for unsigned integer columns, e.g. MySQL
+        // SMALLINT UNSIGNED (ushort), MEDIUMINT/INT UNSIGNED (uint) and BIGINT UNSIGNED (ulong).
+        public const string UNSIGNED_SHORT_TYPE = "UnsignedShort";
+        public const string UNSIGNED_INT_TYPE = "UnsignedInt";
+        public const string UNSIGNED_LONG_TYPE = "UnsignedLong";
         public const string SINGLE_TYPE = "Single";
         public const string FLOAT_TYPE = "Float";
         public const string DECIMAL_TYPE = "Decimal";
@@ -62,6 +67,9 @@ namespace Azure.DataApiBuilder.Service.GraphQLBuilder.GraphQLTypes
             SupportedHotChocolateTypes.DECIMAL_TYPE,
             SupportedHotChocolateTypes.FLOAT_TYPE,
             SupportedHotChocolateTypes.BYTE_TYPE,
+            SupportedHotChocolateTypes.UNSIGNED_SHORT_TYPE,
+            SupportedHotChocolateTypes.UNSIGNED_INT_TYPE,
+            SupportedHotChocolateTypes.UNSIGNED_LONG_TYPE,
         };
     }
 }

@@ -19,6 +19,9 @@ namespace Azure.DataApiBuilder.Service.GraphQLBuilder.Queries
         private static readonly ITypeNode _short = new NamedTypeNode(ScalarNames.Short);
         private static readonly ITypeNode _int = new NamedTypeNode(ScalarNames.Int);
         private static readonly ITypeNode _long = new NamedTypeNode(ScalarNames.Long);
+        private static readonly ITypeNode _unsignedShort = new NamedTypeNode(UNSIGNED_SHORT_TYPE);
+        private static readonly ITypeNode _unsignedInt = new NamedTypeNode(UNSIGNED_INT_TYPE);
+        private static readonly ITypeNode _unsignedLong = new NamedTypeNode(UNSIGNED_LONG_TYPE);
         private static readonly ITypeNode _single = new NamedTypeNode("Single");
         private static readonly ITypeNode _float = new NamedTypeNode(ScalarNames.Float);
         private static readonly ITypeNode _decimal = new NamedTypeNode(ScalarNames.Decimal);
@@ -71,6 +74,15 @@ namespace Azure.DataApiBuilder.Service.GraphQLBuilder.Queries
 
         private static InputObjectTypeDefinitionNode LongInputType() =>
             CreateComparableFilter("LongFilterInput", "Input type for adding Long filters", _long);
+
+        private static InputObjectTypeDefinitionNode UnsignedShortInputType() =>
+            CreateComparableFilter($"{UNSIGNED_SHORT_TYPE}FilterInput", $"Input type for adding {UNSIGNED_SHORT_TYPE} filters", _unsignedShort);
+
+        private static InputObjectTypeDefinitionNode UnsignedIntInputType() =>
+            CreateComparableFilter($"{UNSIGNED_INT_TYPE}FilterInput", $"Input type for adding {UNSIGNED_INT_TYPE} filters", _unsignedInt);
+
+        private static InputObjectTypeDefinitionNode UnsignedLongInputType() =>
+            CreateComparableFilter($"{UNSIGNED_LONG_TYPE}FilterInput", $"Input type for adding {UNSIGNED_LONG_TYPE} filters", _unsignedLong);
 
         private static InputObjectTypeDefinitionNode SingleInputType() =>
             CreateComparableFilter("SingleFilterInput", "Input type for adding Single filters", _single);
@@ -201,6 +213,9 @@ namespace Azure.DataApiBuilder.Service.GraphQLBuilder.Queries
             AddInputType(ScalarNames.Short, ShortInputType());
             AddInputType(ScalarNames.Int, IntInputType());
             AddInputType(ScalarNames.Long, LongInputType());
+            AddInputType(UNSIGNED_SHORT_TYPE, UnsignedShortInputType());
+            AddInputType(UNSIGNED_INT_TYPE, UnsignedIntInputType());
+            AddInputType(UNSIGNED_LONG_TYPE, UnsignedLongInputType());
             AddInputType(SINGLE_TYPE, SingleInputType());
             AddInputType(ScalarNames.Float, FloatInputType());
             AddInputType(ScalarNames.Decimal, DecimalInputType());

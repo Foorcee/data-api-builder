@@ -180,6 +180,145 @@ namespace Azure.DataApiBuilder.Service.Tests.SqlTests.GraphQLSupportedTypesTests
             await QueryTypeColumnFilterAndOrderBy(type, "in", sqlValue, gqlValue, "IN");
         }
 
+        #region Unsigned integer types
+
+        // MySqlConnector reports SMALLINT UNSIGNED as UInt16, MEDIUMINT/INT UNSIGNED as UInt32 and
+        // BIGINT UNSIGNED as UInt64. These map to HotChocolate's UnsignedShort, UnsignedInt and
+        // UnsignedLong scalars. Rows 2 and 4 of type_table hold values beyond the signed range
+        // of the same width (e.g. 2147483648 and 4294967295 for INT UNSIGNED).
+
+        /// <summary>
+        /// Validates that unsigned integer columns can be queried by primary key, including values
+        /// that exceed the signed range of the same width and NULL.
+        /// </summary>
+        [DataTestMethod]
+        [DataRow(UNSIGNED_SHORT_TYPE, 1, DisplayName = "Query by PK selecting unsignedshort_types with typeid = 1.")]
+        [DataRow(UNSIGNED_SHORT_TYPE, 2, DisplayName = "Query by PK selecting unsignedshort_types beyond Int16 range.")]
+        [DataRow(UNSIGNED_SHORT_TYPE, 4, DisplayName = "Query by PK selecting unsignedshort_types max value.")]
+        [DataRow(UNSIGNED_SHORT_TYPE, 5, DisplayName = "Query by PK selecting unsignedshort_types null value.")]
+        [DataRow(UNSIGNED_INT_TYPE, 1, DisplayName = "Query by PK selecting unsignedint_types with typeid = 1.")]
+        [DataRow(UNSIGNED_INT_TYPE, 2, DisplayName = "Query by PK selecting unsignedint_types beyond Int32 range.")]
+        [DataRow(UNSIGNED_INT_TYPE, 4, DisplayName = "Query by PK selecting unsignedint_types max value.")]
+        [DataRow(UNSIGNED_INT_TYPE, 5, DisplayName = "Query by PK selecting unsignedint_types null value.")]
+        [DataRow(UNSIGNED_LONG_TYPE, 1, DisplayName = "Query by PK selecting unsignedlong_types with typeid = 1.")]
+        [DataRow(UNSIGNED_LONG_TYPE, 2, DisplayName = "Query by PK selecting unsignedlong_types beyond Int64 range.")]
+        [DataRow(UNSIGNED_LONG_TYPE, 4, DisplayName = "Query by PK selecting unsignedlong_types max value.")]
+        [DataRow(UNSIGNED_LONG_TYPE, 5, DisplayName = "Query by PK selecting unsignedlong_types null value.")]
+        public async Task QueryUnsignedIntegerTypeColumn(string type, int id)
+        {
+            await QueryTypeColumn(type, id);
+        }
+
+        /// <summary>
+        /// Validates GraphQL filters on unsigned integer columns, including filter values that
+        /// exceed the signed range of the same width.
+        /// </summary>
+        [DataTestMethod]
+        [DataRow(UNSIGNED_SHORT_TYPE, "gt", "32767", "32767", ">")]
+        [DataRow(UNSIGNED_SHORT_TYPE, "lte", "1", "1", "<=")]
+        [DataRow(UNSIGNED_SHORT_TYPE, "eq", "65535", "65535", "=")]
+        [DataRow(UNSIGNED_SHORT_TYPE, "neq", "0", "0", "!=")]
+        [DataRow(UNSIGNED_INT_TYPE, "gt", "2147483647", "2147483647", ">")]
+        [DataRow(UNSIGNED_INT_TYPE, "lt", "2147483648", "2147483648", "<")]
+        [DataRow(UNSIGNED_INT_TYPE, "eq", "4294967295", "4294967295", "=")]
+        [DataRow(UNSIGNED_INT_TYPE, "gte", "2147483648", "2147483648", ">=")]
+        [DataRow(UNSIGNED_LONG_TYPE, "gt", "9223372036854775807", "9223372036854775807", ">")]
+        [DataRow(UNSIGNED_LONG_TYPE, "lt", "9223372036854775808", "9223372036854775808", "<")]
+        [DataRow(UNSIGNED_LONG_TYPE, "eq", "18446744073709551615", "18446744073709551615", "=")]
+        [DataRow(UNSIGNED_LONG_TYPE, "neq", "1", "1", "!=")]
+        public async Task QueryUnsignedIntegerTypeColumnFilterAndOrderBy(string type, string filterOperator, string sqlValue, string gqlValue, string queryOperator)
+        {
+            await QueryTypeColumnFilterAndOrderBy(type, filterOperator, sqlValue, gqlValue, queryOperator);
+        }
+
+        /// <summary>
+        /// Validates the IN filter on unsigned integer columns.
+        /// </summary>
+        [DataTestMethod]
+        [DataRow(UNSIGNED_SHORT_TYPE, "(1, 65535)", "[1, 65535]")]
+        [DataRow(UNSIGNED_INT_TYPE, "(1, 4294967295)", "[1, 4294967295]")]
+        [DataRow(UNSIGNED_LONG_TYPE, "(1, 18446744073709551615)", "[1, 18446744073709551615]")]
+        public async Task QueryUnsignedIntegerTypeColumnInFilter(string type, string sqlValue, string gqlValue)
+        {
+            await QueryTypeColumnFilterAndOrderBy(type, "in", sqlValue, gqlValue, "IN");
+        }
+
+        /// <summary>
+        /// Validates inserting values across the full unsigned range via GraphQL literals.
+        /// </summary>
+        [DataTestMethod]
+        [DataRow(UNSIGNED_SHORT_TYPE, "0")]
+        [DataRow(UNSIGNED_SHORT_TYPE, "65535")]
+        [DataRow(UNSIGNED_SHORT_TYPE, "null")]
+        [DataRow(UNSIGNED_INT_TYPE, "0")]
+        [DataRow(UNSIGNED_INT_TYPE, "4294967295")]
+        [DataRow(UNSIGNED_INT_TYPE, "null")]
+        [DataRow(UNSIGNED_LONG_TYPE, "0")]
+        [DataRow(UNSIGNED_LONG_TYPE, "18446744073709551615")]
+        [DataRow(UNSIGNED_LONG_TYPE, "null")]
+        public async Task InsertIntoUnsignedIntegerTypeColumn(string type, string value)
+        {
+            await InsertIntoTypeColumn(type, value);
+        }
+
+        /// <summary>
+        /// Validates inserting maximum unsigned values supplied as GraphQL variables.
+        /// </summary>
+        [DataTestMethod]
+        [DataRow(UNSIGNED_SHORT_TYPE, ushort.MaxValue)]
+        [DataRow(UNSIGNED_INT_TYPE, uint.MaxValue)]
+        [DataRow(UNSIGNED_LONG_TYPE, ulong.MaxValue)]
+        public async Task InsertIntoUnsignedIntegerTypeColumnWithArgument(string type, object value)
+        {
+            await InsertIntoTypeColumnWithArgument(type, value);
+        }
+
+        /// <summary>
+        /// Validates updating unsigned integer columns via GraphQL literals and variables.
+        /// </summary>
+        [DataTestMethod]
+        [DataRow(UNSIGNED_SHORT_TYPE, "65535")]
+        [DataRow(UNSIGNED_INT_TYPE, "4294967295")]
+        [DataRow(UNSIGNED_LONG_TYPE, "18446744073709551615")]
+        [DataRow(UNSIGNED_LONG_TYPE, "null")]
+        public async Task UpdateUnsignedIntegerTypeColumn(string type, string value)
+        {
+            await UpdateTypeColumn(type, value);
+        }
+
+        [DataTestMethod]
+        [DataRow(UNSIGNED_SHORT_TYPE, ushort.MaxValue)]
+        [DataRow(UNSIGNED_INT_TYPE, uint.MaxValue)]
+        [DataRow(UNSIGNED_LONG_TYPE, ulong.MaxValue)]
+        public async Task UpdateUnsignedIntegerTypeColumnWithArgument(string type, object value)
+        {
+            await UpdateTypeColumnWithArgument(type, value);
+        }
+
+        /// <summary>
+        /// Validates that HotChocolate rejects values outside the unsigned range before they reach MySQL.
+        /// </summary>
+        [DataTestMethod]
+        [DataRow(UNSIGNED_SHORT_TYPE, "-1")]
+        [DataRow(UNSIGNED_SHORT_TYPE, "65536")]
+        [DataRow(UNSIGNED_INT_TYPE, "-1")]
+        [DataRow(UNSIGNED_INT_TYPE, "4294967296")]
+        [DataRow(UNSIGNED_LONG_TYPE, "-1")]
+        public async Task InsertIntoUnsignedIntegerTypeColumn_OutOfRange_ReturnsError(string type, string value)
+        {
+            string field = GetTestFieldName(type);
+            string gqlMutation = "mutation{ createSupportedType (item: {" + field + ": " + value + " }){ typeid, " + field + " } }";
+
+            JsonElement actual = await ExecuteGraphQLRequestAsync(gqlMutation, "createSupportedType", isAuthenticated: true);
+
+            Assert.AreEqual(
+                expected: JsonValueKind.Array,
+                actual: actual.ValueKind,
+                message: $"Expected GraphQL errors for out of range {type} value {value}, but got: {actual}");
+        }
+
+        #endregion
+
         protected override string MakeQueryOnTypeTable(List<DabField> queryFields, int id)
         {
             return MakeQueryOnTypeTable(queryFields, filterValue: id.ToString(), filterField: "id");

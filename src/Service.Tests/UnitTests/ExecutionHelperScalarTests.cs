@@ -28,6 +28,18 @@ namespace Azure.DataApiBuilder.Service.Tests.UnitTests
             Assert.AreEqual(1.25m, Coerce("1.25", new DecimalType()));
         }
 
+        /// <summary>
+        /// Unsigned integer columns (e.g. MySQL SMALLINT/INT/BIGINT UNSIGNED) must be coerced to the
+        /// runtime type of their HotChocolate scalar, including values beyond the signed range.
+        /// </summary>
+        [TestMethod]
+        public void CoerceJsonLeafValueToRuntimeType_ConvertsUnsignedIntegerTypes()
+        {
+            Assert.AreEqual(ushort.MaxValue, Coerce("65535", new UnsignedShortType()));
+            Assert.AreEqual(uint.MaxValue, Coerce("4294967295", new UnsignedIntType()));
+            Assert.AreEqual(ulong.MaxValue, Coerce("18446744073709551615", new UnsignedLongType()));
+        }
+
         [TestMethod]
         public void CoerceJsonLeafValueToRuntimeType_ConvertsTextualTypes()
         {

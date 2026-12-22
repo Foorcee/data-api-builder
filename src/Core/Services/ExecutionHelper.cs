@@ -312,6 +312,9 @@ namespace Azure.DataApiBuilder.Service.Services
                     ShortType => fieldValue.GetInt16(),
                     IntType => fieldValue.GetInt32(), // spec
                     LongType => fieldValue.GetInt64(),
+                    UnsignedShortType => fieldValue.GetUInt16(),
+                    UnsignedIntType => fieldValue.GetUInt32(),
+                    UnsignedLongType => fieldValue.GetUInt64(),
                     FloatType => fieldValue.GetDouble(), // spec
                     SingleType => fieldValue.GetSingle(),
                     DecimalType => fieldValue.GetDecimal(),
@@ -519,6 +522,9 @@ namespace Azure.DataApiBuilder.Service.Services
                 SupportedHotChocolateTypes.SHORT_TYPE => ((IntValueNode)value).ToInt16(),
                 SupportedHotChocolateTypes.INT_TYPE => ((IntValueNode)value).ToInt32(),
                 SupportedHotChocolateTypes.LONG_TYPE => ((IntValueNode)value).ToInt64(),
+                SupportedHotChocolateTypes.UNSIGNED_SHORT_TYPE => ((IntValueNode)value).ToUInt16(),
+                SupportedHotChocolateTypes.UNSIGNED_INT_TYPE => ((IntValueNode)value).ToUInt32(),
+                SupportedHotChocolateTypes.UNSIGNED_LONG_TYPE => ((IntValueNode)value).ToUInt64(),
                 SupportedHotChocolateTypes.SINGLE_TYPE => value is IntValueNode intValueNode ? intValueNode.ToSingle() : ((FloatValueNode)value).ToSingle(),
                 SupportedHotChocolateTypes.FLOAT_TYPE => value is IntValueNode intValueNode ? intValueNode.ToDouble() : ((FloatValueNode)value).ToDouble(),
                 SupportedHotChocolateTypes.DECIMAL_TYPE => value is IntValueNode intValueNode ? intValueNode.ToDecimal() : ((FloatValueNode)value).ToDecimal(),

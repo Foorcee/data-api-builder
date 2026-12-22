@@ -162,6 +162,12 @@ namespace Azure.DataApiBuilder.Core.Services
                 "Int16" => EdmPrimitiveTypeKind.Int16,
                 "Int32" => EdmPrimitiveTypeKind.Int32,
                 "Int64" => EdmPrimitiveTypeKind.Int64,
+                // OData has no unsigned primitive kinds, so unsigned integer columns
+                // (e.g. MySQL SMALLINT/INT/BIGINT UNSIGNED) map to the smallest signed
+                // kind that can hold their full range.
+                "UInt16" => EdmPrimitiveTypeKind.Int32,
+                "UInt32" => EdmPrimitiveTypeKind.Int64,
+                "UInt64" => EdmPrimitiveTypeKind.Decimal,
                 "Single" => EdmPrimitiveTypeKind.Single,
                 "Double" => EdmPrimitiveTypeKind.Double,
                 "Decimal" => EdmPrimitiveTypeKind.Decimal,

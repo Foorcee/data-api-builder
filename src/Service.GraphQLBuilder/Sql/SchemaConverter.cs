@@ -401,7 +401,12 @@ namespace Azure.DataApiBuilder.Service.GraphQLBuilder.Sql
                 { LONG_TYPE, 4 },
                 { INT_TYPE, 5 },
                 { SHORT_TYPE, 6 },
-                { BYTE_TYPE, 7 }
+                // Unsigned types rank after all signed types, so a filter input shared with
+                // signed fields still accepts negative values.
+                { UNSIGNED_LONG_TYPE, 7 },
+                { UNSIGNED_INT_TYPE, 8 },
+                { UNSIGNED_SHORT_TYPE, 9 },
+                { BYTE_TYPE, 10 }
             };
 
             // Find the highest precision type among the numeric types
@@ -573,6 +578,9 @@ namespace Azure.DataApiBuilder.Service.GraphQLBuilder.Sql
                 "Int16" => SHORT_TYPE,
                 "Int32" => INT_TYPE,
                 "Int64" => LONG_TYPE,
+                "UInt16" => UNSIGNED_SHORT_TYPE,
+                "UInt32" => UNSIGNED_INT_TYPE,
+                "UInt64" => UNSIGNED_LONG_TYPE,
                 "Single" => SINGLE_TYPE,
                 "Double" => FLOAT_TYPE,
                 "Decimal" => DECIMAL_TYPE,
@@ -606,6 +614,9 @@ namespace Azure.DataApiBuilder.Service.GraphQLBuilder.Sql
                 short value => new ObjectValueNode(new ObjectFieldNode(SHORT_TYPE, new IntValueNode(value))),
                 int value => new ObjectValueNode(new ObjectFieldNode(INT_TYPE, value)),
                 long value => new ObjectValueNode(new ObjectFieldNode(LONG_TYPE, new IntValueNode(value))),
+                ushort value => new ObjectValueNode(new ObjectFieldNode(UNSIGNED_SHORT_TYPE, new IntValueNode(value))),
+                uint value => new ObjectValueNode(new ObjectFieldNode(UNSIGNED_INT_TYPE, new IntValueNode(value))),
+                ulong value => new ObjectValueNode(new ObjectFieldNode(UNSIGNED_LONG_TYPE, new IntValueNode(value))),
                 Guid value => new ObjectValueNode(new ObjectFieldNode(UUID_TYPE, new UuidType().ValueToLiteral(value))),
                 string value => new ObjectValueNode(new ObjectFieldNode(STRING_TYPE, value)),
                 bool value => new ObjectValueNode(new ObjectFieldNode(BOOLEAN_TYPE, value)),

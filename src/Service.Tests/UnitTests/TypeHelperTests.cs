@@ -40,6 +40,19 @@ namespace Azure.DataApiBuilder.Service.Tests.UnitTests
             Assert.AreEqual(expected, TypeHelper.GetEdmPrimitiveTypeFromSystemType(systemType));
         }
 
+        /// <summary>
+        /// OData has no unsigned primitive kinds, so unsigned integer columns (e.g. MySQL
+        /// SMALLINT/INT/BIGINT UNSIGNED) map to the smallest signed kind that holds their full range.
+        /// </summary>
+        [DataTestMethod]
+        [DataRow(typeof(ushort), EdmPrimitiveTypeKind.Int32, DisplayName = "UInt16 (MySQL SMALLINT UNSIGNED) maps to Int32.")]
+        [DataRow(typeof(uint), EdmPrimitiveTypeKind.Int64, DisplayName = "UInt32 (MySQL MEDIUMINT/INT UNSIGNED) maps to Int64.")]
+        [DataRow(typeof(ulong), EdmPrimitiveTypeKind.Decimal, DisplayName = "UInt64 (MySQL BIGINT UNSIGNED) maps to Decimal.")]
+        public void GetEdmPrimitiveTypeFromSystemType_UnsignedIntegerTypes_MapToWiderSignedKind(Type systemType, EdmPrimitiveTypeKind expected)
+        {
+            Assert.AreEqual(expected, TypeHelper.GetEdmPrimitiveTypeFromSystemType(systemType));
+        }
+
         [TestMethod]
         public void GetEdmPrimitiveTypeFromSystemType_ArrayType_UsesElementType()
         {

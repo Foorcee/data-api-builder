@@ -17,6 +17,9 @@ namespace Azure.DataApiBuilder.Service.GraphQLBuilder.GraphQLTypes
             descriptor.Field(SHORT_TYPE).Type<ShortType>();
             descriptor.Field(INT_TYPE).Type<IntType>();
             descriptor.Field(LONG_TYPE).Type<LongType>();
+            descriptor.Field(UNSIGNED_SHORT_TYPE).Type<UnsignedShortType>();
+            descriptor.Field(UNSIGNED_INT_TYPE).Type<UnsignedIntType>();
+            descriptor.Field(UNSIGNED_LONG_TYPE).Type<UnsignedLongType>();
             descriptor.Field(STRING_TYPE).Type<StringType>();
             descriptor.Field(BOOLEAN_TYPE).Type<BooleanType>();
             descriptor.Field(SINGLE_TYPE).Type<SingleType>();
